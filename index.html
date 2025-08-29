@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIESEC Campaign Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Raleway:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+        }
+        .primary-bg {
+            background-color: #037ef3;
+            color: white;
+        }
+        .primary-text {
+            color: #037ef3;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+        .nav-item {
+            cursor: pointer;
+            padding: 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Raleway', sans-serif;
+            font-weight: 700;
+        }
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(3, 126, 243, 0.1);
+            color: #037ef3;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+        .content-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .content-container.expanded {
+            max-height: 500px; /* Adjust height based on content */
+            transition: max-height 0.5s ease-in;
+        }
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="font-lato">
+
+    <div class="min-h-screen p-4 md:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="font-raleway text-4xl md:text-6xl font-extrabold primary-text">AIESEC Campaign Dashboard</h1>
+            <p class="text-xl md:text-2xl text-gray-600 mt-2">A breakdown of our strategy, timeline, and team allocation.</p>
+        </header>
+
+        <main class="grid main-layout gap-8 md:grid-cols-4">
+            <aside class="md:col-span-1">
+                <nav class="card p-4">
+                    <ul class="space-y-2">
+                        <li><div class="nav-item active" data-target="overview">Overview</div></li>
+                        <li><div class="nav-item" data-target="digital">Digital Marketing</div></li>
+                        <li><div class="nav-item" data-target="physical">Physical Marketing</div></li>
+                        <li><div class="nav-item" data-target="unique-idea">The Unique Idea</div></li>
+                        <li><div class="nav-item" data-target="allocation">Team Allocation</div></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <section class="md:col-span-3">
+                <div id="overview" class="content-section card">
+                    <h2 class="text-3xl font-bold font-raleway mb-4">Campaign Overview</h2>
+                    <p class="text-gray-700 mb-6">Our campaign is divided into two distinct phases: a digital buzz phase and an on-campus engagement phase. This approach ensures maximum reach and targeted follow-up.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="card p-4">
+                            <h3 class="font-bold text-xl mb-2">Phase Breakdown</h3>
+                            <div class="chart-container">
+                                <canvas id="phaseChart"></canvas>
+                            </div>
+                            <p class="text-sm mt-2">This donut chart shows the time allocation for each phase of the campaign.</p>
+                        </div>
+                        <div class="card p-4">
+                             <h3 class="font-bold text-xl mb-2">Timeline</h3>
+                            <div class="relative">
+                                <div class="border-l-4 border-dashed border-gray-300 absolute h-full top-0 left-1/2 -ml-px"></div>
+                                <div class="space-y-8">
+                                    <div class="flex items-center w-full">
+                                        <div class="w-1/2 text-right pr-4"><span class="font-bold">Sept 1–7</span><br>Digital Phase</div>
+                                        <div class="w-8 h-8 rounded-full primary-bg flex items-center justify-center text-sm font-bold z-10">1</div>
+                                    </div>
+                                    <div class="flex items-center w-full">
+                                        <div class="w-1/2"></div>
+                                        <div class="w-8 h-8 rounded-full primary-bg flex items-center justify-center text-sm font-bold z-10">2</div>
+                                        <div class="w-1/2 pl-4"><span class="font-bold">Sept 8-11</span><br>Physical Phase</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="digital" class="content-section card hidden">
+                    <h2 class="text-3xl font-bold font-raleway mb-4">Digital Marketing</h2>
+                    <p class="text-gray-700 mb-6">Our digital strategy focuses on multiple channels to create a comprehensive online presence and reach our target audience directly.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-1 gap-6">
+                        <div class="card p-4">
+                            <div class="relative w-full overflow-hidden">
+                                <div class="flex items-center justify-between p-4 bg-gray-100 rounded cursor-pointer digital-dropdown">
+                                    <h3 class="font-bold text-lg font-raleway primary-text">Opportunities don’t wait, neither should you.</h3>
+                                    <span>▼</span>
+                                </div>
+                                <div id="digitalContent" class="content-container mt-4 space-y-4">
+                                    <div class="flex items-start space-x-4">
+                                        <div class="flex-shrink-0 text-3xl">📧</div>
+                                        <div><h4 class="font-bold">Email Marketing</h4><p>Targeted emails with a clear call to action.</p></div>
+                                    </div>
+                                    <div class="flex items-start space-x-4">
+                                        <div class="flex-shrink-0 text-3xl">📱</div>
+                                        <div><h4 class="font-bold">Social Media Blitz</h4><p>Posters on FB/WhatsApp and Insta Stories to create buzz.</p></div>
+                                    </div>
+                                    <div class="flex items-start space-x-4">
+                                        <div class="flex-shrink-0 text-3xl">🎬</div>
+                                        <div><h4 class="font-bold">3-Reel Series</h4><p>A dynamic series to introduce AIESEC and its culture.</p></div>
+                                    </div>
+                                    <div class="flex items-start space-x-4">
+                                        <div class="flex-shrink-0 text-3xl">🔗</div>
+                                        <div><h4 class="font-bold">LinkedIn Posts</h4><p>Highlighting the professional growth benefits.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="physical" class="content-section card hidden">
+                    <h2 class="text-3xl font-bold font-raleway mb-4">Physical Marketing</h2>
+                    <p class="text-gray-700 mb-6">This phase is all about direct, memorable engagement on campus. We’ll be impossible to miss with our high-impact physical presence.</p>
+                    <div class="space-y-4">
+                        <div class="card p-4 physical-dropdown cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-xl">On-Campus Events</h3>
+                                <span>▼</span>
+                            </div>
+                            <div class="content-container mt-2">
+                                <ul class="space-y-2 text-gray-700">
+                                    <li><strong>Banner Drop:</strong> High-visibility spots.</li>
+                                    <li><strong>Stall Setup:</strong> Main & City Campus with merch.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card p-4 physical-dropdown cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-xl">Standees + Posters</h3>
+                                <span>▼</span>
+                            </div>
+                            <div class="content-container mt-2">
+                                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                    <li><strong>Posters:</strong> 3 different posters for Instagram, Facebook, and WhatsApp.</li>
+                                    <li><strong>Standee:</strong> "Join AIESEC" standee with our QR code.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="unique-idea" class="content-section card hidden">
+                    <h2 class="text-3xl font-bold font-raleway mb-4">The Unique Idea</h2>
+                    <p class="text-gray-700 mb-6">This is our bold, humorous, and unforgettable campaign. The posters are placed in a location with a truly captive audience.</p>
+                    <div class="space-y-4">
+                        <div class="card p-4 unique-dropdown cursor-pointer" data-target="unique-1">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-xl">Challenge & Insight</h3>
+                                <span>▼</span>
+                            </div>
+                            <div id="unique-1" class="hidden mt-2 space-y-2 text-gray-700">
+                                <p><strong>Challenge:</strong> How to grab attention in a saturated university marketing space.</p>
+                                <p><strong>Insight:</strong> University bathrooms have 2000+ daily footfall — an untapped, captive audience.</p>
+                            </div>
+                        </div>
+                        <div class="card p-4 unique-dropdown cursor-pointer" data-target="unique-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-xl">The Spark & Execution</h3>
+                                <span>▼</span>
+                            </div>
+                            <div id="unique-2" class="hidden mt-2 space-y-2 text-gray-700">
+                                <p><strong>The Spark:</strong> If students can’t escape marketing even in their “me-time”, they’re bound to remember it.</p>
+                                <h4 class="font-bold mt-4">Execution Concept:</h4>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>Posters placed at eye level inside bathroom stalls.</li>
+                                    <li>Witty copy designed to spark curiosity & laughter.</li>
+                                    <li>Each poster with a QR code → Instant call-to-action.</li>
+                                </ul>
+                                <div class="card p-4 text-center border-4 border-dashed border-red-500 mt-4">
+                                    <div class="text-7xl mb-4">🚽</div>
+                                    <p class="italic text-gray-600">“Kab tak aese baithe rahoge? AIESEC join karo!”</p>
+                                    <p class="italic text-gray-600">“Kab tak aese baithe rahoge? AIESEC join karo!”</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card p-4 unique-dropdown cursor-pointer" data-target="unique-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-xl">Why It Works</h3>
+                                <span>▼</span>
+                            </div>
+                            <div id="unique-3" class="hidden mt-2 space-y-2 text-gray-700">
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li class="flex items-start">
+                                        <span class="text-xl mr-2">🚀</span>
+                                        <div><strong>Unprecedented:</strong> No other society has ever marketed here → Creates buzz.</div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-xl mr-2">🌐</span>
+                                        <div><strong>Viral Potential:</strong> Memes & chatter in uni groups → Even non-visitors hear about AIESEC.</div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-xl mr-2">🧠</span>
+                                        <div><strong>High Engagement:</strong> Captive audience + humor = Message retention.</div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-xl mr-2">😎</span>
+                                        <div><strong>Brand Personality:</strong> Positions AIESEC as bold, creative, and fun.</div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-xl mr-2">📈</span>
+                                        <div><strong>Market Penetration:</strong> Reaches all demographics on campus in an unexpected way.</div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="allocation" class="content-section card hidden">
+                    <h2 class="text-3xl font-bold font-raleway mb-4">Team Allocation</h2>
+                    <p class="text-gray-700 mb-6">Our team is organized into pairs to handle each key task, ensuring accountability and shared responsibility for success.</p>
+                    <div class="card p-4">
+                        <h3 class="font-bold text-xl mb-2">Team Task Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="taskChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.content-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                sections.forEach(sec => sec.classList.add('hidden'));
+                const targetId = item.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('hidden');
+            });
+        });
+
+        // Toggle logic for dropdowns
+        function setupDropdowns(selector) {
+            document.querySelectorAll(selector).forEach(dropdown => {
+                dropdown.addEventListener('click', (event) => {
+                    const content = dropdown.querySelector('.content-container');
+                    if (content) {
+                        content.classList.toggle('expanded');
+                        const icon = dropdown.querySelector('span');
+                        icon.textContent = content.classList.contains('expanded') ? '▲' : '▼';
+                    }
+                });
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup for the new dropdowns
+            setupDropdowns('.digital-dropdown');
+            setupDropdowns('.physical-dropdown');
+            setupDropdowns('.unique-dropdown');
+
+            const wrapLabel = (label) => {
+                const maxLength = 16;
+                if (label.length <= maxLength) {
+                    return label;
+                }
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).length > maxLength) {
+                        lines.push(currentLine.trim());
+                        currentLine = word;
+                    } else {
+                        currentLine += ' ' + word;
+                    }
+                });
+                lines.push(currentLine.trim());
+                return lines;
+            };
+
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                } else {
+                    return label;
+                }
+            };
+            
+            const phaseCtx = document.getElementById('phaseChart').getContext('2d');
+            new Chart(phaseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Digital Marketing', 'Physical Marketing'],
+                    datasets: [{
+                        label: 'Campaign Time',
+                        data: [7, 4],
+                        backgroundColor: ['#037ef3', '#2ecc71'],
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        }
+                    }
+                }
+            });
+
+            const taskCtx = document.getElementById('taskChart').getContext('2d');
+            const taskLabels = [
+                'Waniya + Fatima (Email Marketing)',
+                'Roshna + Abiha (Posters)',
+                'Fatima + Roshna (Banner Drop)',
+                'Waniya + Roshna (General Reels)',
+                'Umer + Abiha + Waniya (3-Reel Series)',
+                'Fatima + Abiha (Standees)'
+            ];
+            const taskData = {
+                labels: taskLabels.map(wrapLabel),
+                datasets: [{
+                    label: 'Team Members',
+                    data: [2, 2, 2, 2, 3, 2],
+                    backgroundColor: ['#f1c40f', '#e67e22', '#27ae60', '#1abc9c', '#8e44ad', '#3498db']
+                }]
+            };
+            new Chart(taskCtx, {
+                type: 'bar',
+                data: taskData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const uniqueDropdowns = document.querySelectorAll('.unique-dropdown');
+            uniqueDropdowns.forEach(dropdown => {
+                dropdown.addEventListener('click', () => {
+                    const targetId = dropdown.getAttribute('data-target');
+                    const targetContent = document.getElementById(targetId);
+                    targetContent.classList.toggle('hidden');
+                    const icon = dropdown.querySelector('span');
+                    icon.textContent = targetContent.classList.contains('hidden') ? '▼' : '▲';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
